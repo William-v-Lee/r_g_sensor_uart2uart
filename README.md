@@ -43,12 +43,12 @@
 
 ## 3. 使用前准备
 
-1. 已烧录当前工程固件到板卡。  
-2. 确认串口参数一致（默认文档示例使用 `115200 8N1`）。  
+1. 已烧录当前工程固件到板卡。
+2. 确认串口参数一致（默认文档示例使用 `115200 8N1`）。
 3. 连接串口：
-   - PC 串口 A <-> MCU `UART0`
-   - PC 串口 B <-> MCU `UART1`
-   - （可选）PC 串口 C <-> MCU `UART2`
+  - PC 串口 A <-> MCU `UART0`
+  - PC 串口 B <-> MCU `UART1`
+  - （可选）PC 串口 C <-> MCU `UART2`
 4. 安装 Python 依赖：
 
 ```bash
@@ -90,18 +90,67 @@ python test/test_uart.py --uart0 COM10 --uart1 COM33 --uart2 COM34 --skip-u0-rou
 python test/test_uart.py --uart0 COM10 --uart1 COM33 --uart2 COM34 --skip-uplink
 ```
 
-## 5. 上位机发送示例
+## 5. 用户最关心：到底该发什么、会收到什么
 
-目标：从上位机发给 `UART1`，payload 为 `11 22 33 44`
+本节是按当前固件行为给出的“可直接照抄”案例。
 
-1. `src=00`（UART0）  
-2. `dst=01`（UART1）  
-3. `len=04`  
-4. `body = 01 00 01 04 11 22 33 44`  
-5. 对 body 计算 CRC16（低字节在前）  
-6. 最终发送：`AA 55 + body + crc_lo + crc_hi`
+### 5.1 上位机从 UART0 下发到 UART1/UART2
 
-注意：旧格式 `AA 55 ... 0A 0D` 不再适用当前程序。
+规则：
+
+- 上位机必须发**完整协议帧**到 `UART0`。
+- MCU 校验 `crc16` 通过后，只把 `payload` 转发到目标下联口。
+- `UART1/UART2` 收到的是**纯 payload**，不带协议头。
+
+#### 案例 A：UART0 下发到 UART1
+
+- 上位机发送到 `UART0`：
+  - `AA 55 01 00 01 04 11 22 33 44 C0 23`
+- 字段含义：
+  - `ver=01 src=00 dst=01 len=04 payload=11 22 33 44 crc=C0 23`
+- 预期接收：
+  - `UART1` 收到：`11 22 33 44`
+  - `UART2` 收不到此包
+
+#### 案例 B：UART0 下发到 UART2
+
+- 上位机发送到 `UART0`：
+  - `AA 55 01 00 02 03 55 66 77 09 D2`
+- 预期接收：
+  - `UART2` 收到：`55 66 77`
+  - `UART1` 收不到此包
+
+#### 案例 C：UART0 广播到 UART1+UART2
+
+- 上位机发送到 `UART0`：
+  - `AA 55 01 00 FF 02 A5 5A 6B 75`
+- 预期接收：
+  - `UART1` 收到：`A5 5A`
+  - `UART2` 收到：`A5 5A`
+
+### 5.2 下联口 UART1/UART2 上报到 UART0
+
+规则：
+
+- 下联口发送原始字节给 MCU。
+- MCU 会把每个字节封成一帧后从 `UART0` 上报给上位机（`len=1`）。
+- 上位机通过 `src` 判断来源口：
+  - `src=01` 来自 UART1
+  - `src=02` 来自 UART2
+
+#### 案例 D：UART1 发 `31`，UART0 会收到什么
+
+- `UART1` 发送：`31`
+- `UART0` 接收（上位机看到）：
+  - `AA 55 01 01 00 01 31 D8 78`
+
+#### 案例 E：UART2 发 `A0`，UART0 会收到什么
+
+- `UART2` 发送：`A0`
+- `UART0` 接收（上位机看到）：
+  - `AA 55 01 02 00 01 A0 19 90`
+
+> 注意：旧格式 `AA 55 ... 0A 0D` 不再适用当前程序。
 
 ## 6. 常见问题排查
 
@@ -121,3 +170,4 @@ python test/test_uart.py --uart0 COM10 --uart1 COM33 --uart2 COM34 --skip-uplink
 2. 波特率/校验位/停止位是否一致。
 3. TX/RX/GND 是否正确连接。
 4. 是否打开了错误的测试模式（双口场景应使用 `--u0u1-only`）。
+
