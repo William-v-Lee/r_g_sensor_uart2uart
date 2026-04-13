@@ -1,0 +1,72 @@
+FileVersion=1
+MCUPartNo=GD32C231K8U6
+FwlibType=Standard
+
+[<PeriandPinContent>]
+PINOUT.PERIPHERAL.NODE.USART1.Mode=Asynchronous
+PINOUT.PERIPHERAL.NODE.USART2.Mode=Asynchronous
+PINOUT.PERIPHERAL.NODE.USART0.Mode=Asynchronous
+PINOUT.PERIPHERAL.NODE.SYS.DBG=Serial Wire
+
+PIN.PA0.Signal=USART0_TX
+PIN.PA0.Type=MANUAL_AUTO
+PIN.PA0.Peri=USART0
+PIN.PA1.Signal=USART0_RX
+PIN.PA1.Type=MANUAL_AUTO
+PIN.PA1.Peri=USART0
+PIN.PA2.Signal=USART2_TX
+PIN.PA2.Type=AUTOMATIC
+PIN.PA2.Peri=USART2
+PIN.PA3.Signal=USART2_RX
+PIN.PA3.Type=AUTOMATIC
+PIN.PA3.Peri=USART2
+PIN.PA8.Signal=USART1_TX
+PIN.PA8.Type=MANUAL_AUTO
+PIN.PA8.Peri=USART1
+PIN.PA13.Signal=SWDIO
+PIN.PA13.Type=AUTOMATIC
+PIN.PA13.Peri=SYS
+PIN.PA14.Signal=SWCLK
+PIN.PA14.Type=AUTOMATIC
+PIN.PA14.Peri=SYS
+PIN.PA15.Signal=USART1_RX
+PIN.PA15.Type=MANUAL_AUTO
+PIN.PA15.Peri=USART1
+PIN.PB4.Signal=GPIO_Output
+PIN.PB4.Type=MANUAL
+PIN.PB4.Peri=GPIO
+
+[<ClockContent>]
+RCU.IRC48MDIV_SYS=/1
+
+[<PeriConfigContent>]
+
+[<DMAConfigContent>]
+
+[<GPIOConfigContent>]
+
+[<NVICConfigContent>]
+NVIC.Non Maskable Interrupt##Enabled=TRUE
+NVIC.Non Maskable Interrupt##Priority=0
+NVIC.Hardfault Interrupt##Enabled=TRUE
+NVIC.Hardfault Interrupt##Priority=0
+NVIC.System Service Call Via SWI Instruction##Enabled=TRUE
+NVIC.System Service Call Via SWI Instruction##Priority=0
+NVIC.Pendable Request For System Service##Enabled=TRUE
+NVIC.Pendable Request For System Service##Priority=0
+NVIC.System Tick Timer##Enabled=TRUE
+NVIC.System Tick Timer##Priority=0
+NVIC.FMC Global Interrupt##Enabled=TRUE
+NVIC.FMC Global Interrupt##Priority=0
+NVIC.USART0 Global Interrupt##Enabled=TRUE
+NVIC.USART0 Global Interrupt##Priority=1
+NVIC.USART1 Global Interrupt##Enabled=TRUE
+NVIC.USART1 Global Interrupt##Priority=1
+NVIC.USART2 Global Interrupt##Enabled=TRUE
+NVIC.USART2 Global Interrupt##Priority=1
+
+[<ProjectManagerSettingContent>]
+ProjectManagerSetting.OverwriteFirmwareLib=true
+ProjectManagerSetting.OverwriteLDFile=false
+ProjectManagerSetting.OverwriteStartupFile=false
+ProjectManagerSetting.OverwriteCFGFile=false
